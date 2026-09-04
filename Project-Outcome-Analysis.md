@@ -57,23 +57,3 @@ VS code provides real topics for written and oral analysis, including network ac
 
 ## 17. Incorporate misuse/abuse cases in the system design.
 An abuse case can be modeled in which an AI Agent or integrated browser attempts to access an unauthorized website. AgentNetworkFilterService handles this risk through allow-lists, deny-lists, and the isUriAllowed(uri) function, which blocks prohibited request and reports an error through formatError(uri).
-
-# AI Use Log: Project Outcome Analysis
-
-**Student:** Emanuel Bolaños Mora  
-**Project:** Visual Studio Code  
-**AI tool used:** OpenAI Codex CLI  
-**Date:** September 2026  
-
-## How I used AI
-I used OpenAI Codex CLI inside my local VS Code repository so it could read the real project files. I first asked it to list the top-level directories and describe their contents. I then asked it to identify real files, classes, and functions that could support each of the seventeen course outcomes.
-
-## Prompts used
-1. “List the top-level directories in this repository and describe what each one contains.”
-2. “Analyze this project against the seventeen course outcomes and cite real file paths, classes, or functions.”
-
-## What the AI produced
-Codex produced an initial draft of the seventeen outcome paragraphs and suggested relevant VS Code files, including `src/vs/base/common/event.ts`, `src/vs/platform/networkFilter/common/networkFilterService.ts`, and chat-related files under `src/vs/workbench/contrib/chat/`.
-
-## My work
-I chose VS Code, set up and synced my fork, created the wiki and `/docs` directory, captured the screenshots, reviewed the AI’s output, corrected wording and file-path errors, and decided which course outcomes VS Code supports strongly or weakly. I am responsible for verifying the cited files and defending the final analysis.
