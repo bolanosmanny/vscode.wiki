@@ -1,12 +1,11 @@
 # Project Outcome Analysis
 
 ## Screenshot 1: Fork Verification
-
+![Fork verification](https://raw.githubusercontent.com/bolanosmanny/vscode/main/docs/project-outcome-analysis/fork.png)
 ## Screenshot 2: Local Clone Verification
-![Local Clone Verification](
-
+![Local clone verification](https://raw.githubusercontent.com/bolanosmanny/vscode/main/docs/project-outcome-analysis/remotes.png)
 ## Screenshot 3: AI Assistant Reading the Repository
-
+![Codex reading the repository](https://raw.githubusercontent.com/bolanosmanny/vscode/main/docs/project-outcome-analysis/codex-directories.png)
 ## 1. Describe and evaluate how iteration with an agile approach works to create a resilient OO analysis and design process such as the Unified Process.
 VsCode supports iterative, agile development through its Git history and modular source structure. Components under directories such as src/vs/workbench/ and src/vs/platform/ can be changed and tested independently, allowing for focused improvements without redesigning the entire application again.
 
