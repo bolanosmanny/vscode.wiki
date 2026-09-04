@@ -1,9 +1,9 @@
 # Project Outcome Analysis
 
 ## Screenshot 1: Fork Verification
-![Fork verification](https://raw.githubusercontent.com/bolanosmanny/vscode/main/docs/project-outcome-analysis/fork.png)
+![Fork verification](https://github.com/bolanosmanny/vscode/blob/main/docs/project-outcomes-analysis/Screenshot%202026-09-02%20at%2010.02.05%E2%80%AFAM.png?raw=true)
 ## Screenshot 2: Local Clone Verification
-![Local clone verification](https://raw.githubusercontent.com/bolanosmanny/vscode/main/docs/project-outcome-analysis/remotes.png)
+![Local clone verification](https://github.com/bolanosmanny/vscode/blob/main/docs/project-outcomes-analysis/Screenshot%202026-09-02%20at%2010.03.18%E2%80%AFAM.png?raw=true)
 ## Screenshot 3: AI Assistant Reading the Repository
 ![Codex reading the repository](https://github.com/bolanosmanny/vscode/blob/main/docs/project-outcomes-analysis/Picture1.png?raw=true)
 ## 1. Describe and evaluate how iteration with an agile approach works to create a resilient OO analysis and design process such as the Unified Process.
