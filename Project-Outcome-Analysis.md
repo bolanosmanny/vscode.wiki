@@ -3,6 +3,7 @@
 ## Screenshot 1: Fork Verification
 
 ## Screenshot 2: Local Clone Verification
+![Local Clone Verification](
 
 ## Screenshot 3: AI Assistant Reading the Repository
 
