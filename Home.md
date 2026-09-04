@@ -1,7 +1,5 @@
-Welcome to the vscode wiki!
+# Visual Studio Code
 
-This project is vscode. 
+Original project: https://github.com/microsoft/vscode
 
-vscode original upstream repo link: https://github.com/microsoft/vscode
-
-vscode is a code editor that allows you to customize it to your liking and use whatever supported language they have.
+Visual Studio Code is a free and open-source code editor that supports many programming languages and development workflows. It is built primarily with TypeScript and Electron and can be extended through extensions.
