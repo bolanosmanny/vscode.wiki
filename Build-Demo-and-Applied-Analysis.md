@@ -30,4 +30,4 @@ The ```npm run watch``` command compiled the source and continues watching for c
 When I first tried to run the project, Node.js said that it could not find the package ```@vscode/gulp-vinyl-zip```. This happened because the local project dependencies were not fully installed. I ran ```npm install``` and it was able to install the missing packages and allowed the project to run.
 
 ### Documentation Accuracy
-The Vs Code build documentation was accurate. The required Node.js setup, dependency installation, watch command, and startup scrips worked like described. My issue was making sure that ```npm install``` completed fully before attempting to boot up source code. Initial ```npm install``` took around 10 minutes to finish downloading all dependencies.
+The Vs Code build documentation was accurate. The required Node.js setup, dependency installation, watch command, and startup scripts worked as described. My issue was making sure that ```npm install``` completed fully before attempting to start up project. Initial ```npm install``` took around 10 minutes to finish downloading all dependencies.
