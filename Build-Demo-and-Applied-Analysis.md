@@ -73,3 +73,13 @@ classDiagram
     Extension "1" --> "0..*" Command : contributes
     Developer "0..*" --> "0..*" Command : invokes
 ```
+
+## Representational Gap
+
+| Domain concept | Where it lives in the code | How close is the match? |
+|---|---|---|
+| Workspace | `src/vs/platform/workspace/common/workspace.ts`, `IWorkspaceContextService` | Partial. The conceptual Workspace is represented through a service and several interfaces for workspace and folder data rather than one simple class. |
+| Document | `src/vs/workbench/services/textfile/common/textFileEditorModel.ts`, `TextFileEditorModel` | Partial. This class represents an open text document and its save state, but the full domain concept is spread across editor models and file services. |
+| Developer | `src/vs/platform/userDataProfile/common/userDataProfile.ts`, `IUserDataProfile` | Poor. A user data profile stores settings and extensions, but it does not represent the actual developer, their goals, or their work on a project. |
+
+The poorest match is Developer. VS Code represents saved settings through `IUserDataProfile`, but it does not have one code object representing the human developer who opens workspaces, edits documents, and runs commands. This gap means that the developer’s goals and behavior are spread across many parts of the application instead of being represented in one clear place, which makes domain-level reasoning more difficult.
