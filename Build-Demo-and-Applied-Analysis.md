@@ -24,6 +24,10 @@ nvm use
 ./scripts/code.sh
 ```
 
+```md
+Initial setup took about 10 minutes, mostly because `npm install` downloaded and installed the project dependencies.
+```
+
 The ```npm run watch``` command compiled the source and continues watching for changes. The ```./scripts/code.sh``` command launches the development version of vscode, called Code - OSS - Dev.
 
 ### Problem Encountered and Solution
