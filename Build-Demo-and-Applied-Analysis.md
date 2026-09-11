@@ -24,4 +24,4 @@ nvm use
 ./scripts/code.sh
 ```
 
-The ```npm run watch``` command compiled the source and continues watching for changes. The ```bash ./scripts/code.sh``` command launches the development version of vscode, called Code - OSS - Dev.
+The ```npm run watch``` command compiled the source and continues watching for changes. The ```./scripts/code.sh``` command launches the development version of vscode, called Code - OSS - Dev.
