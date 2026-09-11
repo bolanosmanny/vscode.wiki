@@ -17,7 +17,7 @@ npm install
 npm run watch
 ```
 
- - second terminal:
+Second terminal run:
 ```bash
 cd ~/Documents/vscode
 nvm use
