@@ -37,6 +37,7 @@ Analysis for VS Code focuses on the real problem it solves for developers. For e
 
 Design focuses on deciding how VS Code should implement those needs. For example, VS Code separates code into layers such as `src/vs/base`, `src/vs/platform`, `src/vs/editor`, and `src/vs/workbench`. A design decision would determine which layer owns workspace information, how editor components communicate with services, and how events such as `Emitter<T>` notify other components when information changes. Analysis describes the developer’s problem; design decides the technical structure used to solve it.
 
+## Initial Domain Model
 ```mermaid
 classDiagram
     class Developer {
