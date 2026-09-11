@@ -17,21 +17,17 @@ npm install
 npm run watch
 ```
 
-Second terminal run:
+In a Second terminal run:
 ```bash
 cd ~/Documents/vscode
 nvm use
 ./scripts/code.sh
 ```
 
-```md
-Initial setup took about 10 minutes, mostly because `npm install` downloaded and installed the project dependencies.
-```
-
 The ```npm run watch``` command compiled the source and continues watching for changes. The ```./scripts/code.sh``` command launches the development version of vscode, called Code - OSS - Dev.
 
 ### Problem Encountered and Solution
-When I first tried to run the project, Node.js said that it could not find the package ```@vscode/gulp-vinyl-zip```. This happened because the local project dependencies were not fully installed. I ran ```npm install``` and it was able to install the missing packages and allowed the project to run.
+When I first tried to run the project, Node.js said that it could not find the package ```@vscode/gulp-vinyl-zip```. This happened because the local project dependencies were not fully installed. I ran ```npm install``` and it was able to install the missing packages and allowed the project to run. ```@vscode/gulp-vinyl-zip``` is a vscode build-tool dependency used by it's Gulp based build scripts to work with ZIP archive files. VS Code uses Gulp, a JavaScript task runner, to automate build tasks such as compiling source code, processing files, and preparing the development application.
 
 ### Documentation Accuracy
-The Vs Code build documentation was accurate. The required Node.js setup, dependency installation, watch command, and startup scripts worked as described. My issue was making sure that ```npm install``` completed fully before attempting to start up project. Initial ```npm install``` took around 10 minutes to finish downloading all dependencies.
+The Vs Code build documentation was accurate. The required Node.js setup, dependency installation, watch command, and startup scripts worked as described. My issue was making sure that ```npm install``` completed fully before attempting to start the project from source. Initial ```npm install``` took around 10 minutes to finish downloading all dependencies.
