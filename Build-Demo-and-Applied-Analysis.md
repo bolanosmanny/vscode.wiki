@@ -36,3 +36,39 @@ The Vs Code build documentation was accurate. The required Node.js setup, depend
 Analysis for VS Code focuses on the real problem it solves for developers. For example, I would investigate how a developer opens a workspace, navigates folders, edits documents, installs extensions, and runs commands. The important concepts during analysis are the developer, workspace, folder, document, extension, and command. Analysis focuses on what users need to accomplish and the information the system must manage, rather than the TypeScript classes that implement those features.
 
 Design focuses on deciding how VS Code should implement those needs. For example, VS Code separates code into layers such as `src/vs/base`, `src/vs/platform`, `src/vs/editor`, and `src/vs/workbench`. A design decision would determine which layer owns workspace information, how editor components communicate with services, and how events such as `Emitter<T>` notify other components when information changes. Analysis describes the developer’s problem; design decides the technical structure used to solve it.
+
+```mermaid
+classDiagram
+    class Developer {
+        name
+    }
+
+    class Workspace {
+        name
+    }
+
+    class Folder {
+        path
+    }
+
+    class Document {
+        name
+        language
+    }
+
+    class Extension {
+        identifier
+        version
+    }
+
+    class Command {
+        title
+    }
+
+    Developer "0..*" --> "0..*" Workspace : opens
+    Workspace "1" --> "1..*" Folder : contains
+    Folder "1" --> "0..*" Document : contains
+    Developer "0..*" --> "0..*" Extension : installs
+    Extension "1" --> "0..*" Command : contributes
+    Developer "0..*" --> "0..*" Command : invokes
+```
