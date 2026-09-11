@@ -10,7 +10,7 @@
 ### Commands Used
 
 In the Vs Code repository folder, run:
-'''bash
+```bash
 cd ~/Documents/vscode
 nvm use
 npm install
