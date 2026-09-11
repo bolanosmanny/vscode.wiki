@@ -31,3 +31,8 @@ When I first tried to run the project, Node.js said that it could not find the p
 
 ### Documentation Accuracy
 The Vs Code build documentation was accurate. The required Node.js setup, dependency installation, watch command, and startup scripts worked as described. My issue was making sure that ```npm install``` completed fully before attempting to start the project from source. Initial ```npm install``` took around 10 minutes to finish downloading all dependencies.
+
+## Analysis and Design
+Analysis for VS Code focuses on the real problem it solves for developers. For example, I would investigate how a developer opens a workspace, navigates folders, edits documents, installs extensions, and runs commands. The important concepts during analysis are the developer, workspace, folder, document, extension, and command. Analysis focuses on what users need to accomplish and the information the system must manage, rather than the TypeScript classes that implement those features.
+
+Design focuses on deciding how VS Code should implement those needs. For example, VS Code separates code into layers such as `src/vs/base`, `src/vs/platform`, `src/vs/editor`, and `src/vs/workbench`. A design decision would determine which layer owns workspace information, how editor components communicate with services, and how events such as `Emitter<T>` notify other components when information changes. Analysis describes the developer’s problem; design decides the technical structure used to solve it.
