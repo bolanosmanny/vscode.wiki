@@ -153,7 +153,7 @@ A Developer records a coherent set of source changes in the current Git reposito
 
 The editable PlantUML source is [vscode-requirements-use-cases.puml](vscode-requirements-use-cases.puml). Render it to PNG for the wiki page using PlantUML; it includes the system boundary, all three actor types, and all three use cases.
 
-![Use case diagram](vscode-requirements-use-cases.png)
+![Use case diagram](https://raw.githubusercontent.com/bolanosmanny/vscode/main/docs/vscode-requirements-use-cases.png)
 
 ## Evidence checked
 
