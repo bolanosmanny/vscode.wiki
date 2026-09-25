@@ -245,7 +245,3 @@ sequenceDiagram
 - Each committed `ChangedResource.staged` was set to false.
 - The former current-head association between the `GitProject` and a `Commit`, if one existed, was broken.
 - A current-head association was formed between the `GitProject` and the new `Commit`.
-
-## 4. Two-minute class walkthrough
-
-Open this page before class. Walk through the Commit Source Changes SSD: `stageResource(resourceId: ResourceID)` repeats and returns the staged resource ID; `commitChanges(message: Text)` returns a commit ID. Then show the `commitChanges` contract. Trace `Commit`, `GitProject`, `Branch`, `Developer`, and `ChangedResource`, plus `commitId`, `message`, and `staged`, to the domain model above. Explain that the new commit records exactly the resources that were staged at the start of the commit operation.
