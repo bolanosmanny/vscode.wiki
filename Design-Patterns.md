@@ -234,13 +234,3 @@ The implementation is in [`scm.ts`](https://github.com/bolanosmanny/vscode/blob/
 ## 5. GoF and GRASP
 
 GRASP helps decide which class should hold a responsibility; GoF patterns provide reusable structures for common design problems. In Git quick diff, High Cohesion points to one owner for the shared URI checking and conversion workflow, and Template Method gives that owner a concrete design while each provider keeps its own Git-specific rules. In the separate Search change, Information Expert puts changed-file calculations in `SCMService`; no GoF pattern is needed for that small responsibility move.
-
-## 6. Two-minute class demonstration
-
-Show the Strategy diagram and explain that local web-worker search and extension-host search share `ISearchResultProvider`, so `SearchService` can select by scheme. Then open the `A8` quick diff commit diff and point to `AbstractGitQuickDiffProvider.provideOriginalResource` plus one hook in each subclass. Close with: “A shared quick diff check now changes in one place.” The GRASP refactoring should be shown as its own `A8-GRASP` commit if there is time.
-
-## Validation and submission notes
-
-The Git extension TypeScript check (`tsc --project extensions/git/tsconfig.json --noEmit --skipLibCheck`) and the normal `npm run gulp compile-extension:git` build passed. The local `node_modules` tree initially had an older Copilot SDK; installing the version pinned by the lockfile let the extension build run. The full `npm run typecheck-client` now reports three errors in untouched Sinon test files (`fontMeasurements.test.ts`, `mcpSamplingLog.test.ts`, and `terminalStickyScrollOverlay.test.ts`); it reports none in the Search or SCM files changed here. `git diff --check` also passed.
-
-After review, copy this page to the GitHub wiki page **Design Patterns**, make the two commits separately with the messages above, and submit the wiki page link and both commit links on OAKS. This draft contains no commit URLs because neither commit has been made.
