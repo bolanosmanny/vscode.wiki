@@ -1,12 +1,12 @@
 # Design Patterns
 
-Project: Visual Studio Code fork. The three existing patterns below are identified in the code as it stood before this assignment. The new pattern and the GRASP change are separate edits.
+Project: Visual Studio Code fork. The three existing patterns below are identified in the code as it stood before this assignment. The new pattern and the GRASP change are separate edits. Links to new or modified files on the fork's `main` branch will resolve to this version after the separate commits are pushed; this draft was checked against the local working tree.
 
 ## 1. Three GoF patterns already in the project
 
 ### Strategy: search providers selected by resource scheme
 
-**Roles.** `SearchService` is the context and selects a registered provider for the query type and URI scheme. `ISearchResultProvider` is the strategy interface. `LocalFileSearchWorkerClient` handles local file searches in the web workbench; `RemoteSearchProvider` forwards extension-provided searches across the extension host boundary. The latter is a private class in `mainThreadSearch.ts`.
+**Roles.** `SearchService` is the context and selects a registered provider for the query type and URI scheme. `ISearchResultProvider` is the strategy interface. `LocalFileSearchWorkerClient` handles file-scheme searches through a browser worker; `RemoteSearchProvider` forwards extension-provided searches to the extension host. The latter is a module-local class in `mainThreadSearch.ts`.
 
 ```mermaid
 classDiagram
@@ -35,29 +35,39 @@ classDiagram
 
 Diagram source: [`docs/design-patterns-strategy.mmd`](https://github.com/bolanosmanny/vscode/blob/main/docs/design-patterns-strategy.mmd). The source diagram also includes registration and cache method signatures.
 
-```typescript
-// SearchService, excerpts from registration and searchWithProviders
-private readonly textSearchProviders = new Map<string, ISearchResultProvider>();
-// registerSearchResultProvider selects a map for the query type:
-list.set(scheme, provider);
+In this diagram, `Function` abbreviates the actual `(item: ISearchProgressItem) => void` callback type.
 
-// searchWithProviders selects a provider for each scheme:
+```typescript
+// SearchService.searchWithProviders: provider selection
 let provider = this.getSearchProvider(query.type).get(scheme);
-// The code waits for a provider if one has not registered yet.
-return provider.textSearch(<ITextQuery>oneSchemeQuery, onProviderProgress, token);
+```
+
+After handling an unregistered provider and building `oneSchemeQuery`, the same method dispatches through the interface:
+
+```typescript
+const doProviderSearch = () => {
+    switch (query.type) {
+        case QueryType.File:
+            return provider.fileSearch(<IFileQuery>oneSchemeQuery, token);
+        case QueryType.Text:
+            return provider.textSearch(<ITextQuery>oneSchemeQuery, onProviderProgress, token);
+        default:
+            return provider.textSearch(<ITextQuery>oneSchemeQuery, onProviderProgress, token);
+    }
+};
 ```
 
 **Why it matters here.** Search works over local files and extension-supplied schemes. The service can route a query to either implementation using the same `textSearch`/`fileSearch` contract. Without this boundary, `SearchService` would need direct knowledge of web workers, extension host RPC, and every future search backend. See [`searchService.ts`](https://github.com/bolanosmanny/vscode/blob/main/src/vs/workbench/services/search/common/searchService.ts), [`search.ts`](https://github.com/bolanosmanny/vscode/blob/main/src/vs/workbench/services/search/common/search.ts), [`browser/searchService.ts`](https://github.com/bolanosmanny/vscode/blob/main/src/vs/workbench/services/search/browser/searchService.ts), and [`mainThreadSearch.ts`](https://github.com/bolanosmanny/vscode/blob/main/src/vs/workbench/api/browser/mainThreadSearch.ts).
 
 ### Adapter: old text search providers used through the new API
 
-**Roles.** `ExtHostSearch` is the client and stores `TextSearchProvider2` instances. `TextSearchProvider2` is the target interface. `OldTextSearchProviderConverter` is the adapter. The older `TextSearchProvider` interface is the adaptee contract implemented by extensions using the old API.
+**Roles.** `ExtHostSearch` is the client and stores values typed as `vscode.TextSearchProvider2`. `OldTextSearchProviderConverter` is the adapter: it implements the internal `TextSearchProvider2` interface in `searchExtTypes.ts`, and `ExtHostSearch` puts an instance in that map. Its wrapped provider uses the internal legacy `TextSearchProvider` interface in `searchExtConversionTypes.ts`; the registration parameter is typed as `vscode.TextSearchProvider`. The API and internal declarations are separate types; TypeScript accepts the adapter at this assignment.
 
 ```mermaid
 classDiagram
     class ExtHostSearch {
-        -_textSearchProvider: Map~number, TextSearchProvider2~
-        +registerTextSearchProviderOld(scheme: string, provider: TextSearchProvider) IDisposable
+        -_textSearchProvider: Map~number, vscode.TextSearchProvider2~
+        +registerTextSearchProviderOld(scheme: string, provider: vscode.TextSearchProvider) IDisposable
     }
     class TextSearchProvider2 {
         <<interface>>
@@ -71,12 +81,12 @@ classDiagram
         <<interface>>
         +provideTextSearchResults(query: TextSearchQuery, options: TextSearchOptions, progress: IProgress~TextSearchResult~, token: CancellationToken) ProviderResult~TextSearchComplete~
     }
-    ExtHostSearch --> TextSearchProvider2 : stores by handle
+    ExtHostSearch --> OldTextSearchProviderConverter : constructs and stores by handle
     TextSearchProvider2 <|.. OldTextSearchProviderConverter
     OldTextSearchProviderConverter --> TextSearchProvider : converts calls and results
 ```
 
-Diagram source: [`docs/design-patterns-adapter.mmd`](https://github.com/bolanosmanny/vscode/blob/main/docs/design-patterns-adapter.mmd).
+Diagram source: [`docs/design-patterns-adapter.mmd`](https://github.com/bolanosmanny/vscode/blob/main/docs/design-patterns-adapter.mmd). The proposed extension API declarations are in [`vscode.proposed.textSearchProvider.d.ts`](https://github.com/bolanosmanny/vscode/blob/main/src/vscode-dts/vscode.proposed.textSearchProvider.d.ts) and [`vscode.proposed.textSearchProvider2.d.ts`](https://github.com/bolanosmanny/vscode/blob/main/src/vscode-dts/vscode.proposed.textSearchProvider2.d.ts).
 
 ```typescript
 // ExtHostSearch.registerTextSearchProviderOld, abridged
@@ -89,12 +99,18 @@ const progressShim = (oldResult: TextSearchResult) => {
     }
     progress.report(oldToNewTextSearchResult(oldResult));
 };
-return coalesce(await Promise.all(
-    newToOldTextProviderOptions(options).map(
-        o => this.provider.provideTextSearchResults(query, o, { report: (e) => progressShim(e) }, token))));
+const getResult = async () => {
+    return coalesce(await Promise.all(
+        newToOldTextProviderOptions(options).map(
+            o => this.provider.provideTextSearchResults(query, o, { report: (e) => progressShim(e) }, token))))
+        .reduce(
+            (prev, cur) => ({ limitHit: prev.limitHit || cur.limitHit }),
+            { limitHit: false }
+        );
+};
 ```
 
-**Why it matters here.** VS Code can accept extensions written for the older text search API while its extension host uses the newer `TextSearchProvider2` shape. Without the converter, old providers would need to be rewritten or the extension host would maintain separate execution paths for both versions. See [`extHostSearch.ts`](https://github.com/bolanosmanny/vscode/blob/main/src/vs/workbench/api/common/extHostSearch.ts), [`searchExtConversionTypes.ts`](https://github.com/bolanosmanny/vscode/blob/main/src/vs/workbench/services/search/common/searchExtConversionTypes.ts), and [`searchExtTypes.ts`](https://github.com/bolanosmanny/vscode/blob/main/src/vs/workbench/services/search/common/searchExtTypes.ts).
+**Why it matters here.** `ExtHostSearch.registerTextSearchProviderOld` accepts providers written for the older text search API, while its provider map uses the newer API type. The converter changes options and streamed results at that boundary. Without it, that registration method could not put a legacy provider into the newer provider path as it does today. See [`extHostSearch.ts`](https://github.com/bolanosmanny/vscode/blob/main/src/vs/workbench/api/common/extHostSearch.ts), [`searchExtConversionTypes.ts`](https://github.com/bolanosmanny/vscode/blob/main/src/vs/workbench/services/search/common/searchExtConversionTypes.ts), and [`searchExtTypes.ts`](https://github.com/bolanosmanny/vscode/blob/main/src/vs/workbench/services/search/common/searchExtTypes.ts).
 
 ### Observer: search results notify the model and view
 
@@ -110,82 +126,99 @@ classDiagram
     class SearchModelImpl {
         -_onSearchResultChanged: PauseableEmitter~IChangeEvent~
         +onSearchResultChanged: Event~IChangeEvent~
-        +search(query: ITextQuery, onProgress?: Function, callerToken?: CancellationToken) object
+        +id() string
+    }
+    class ISearchModel {
+        <<interface>>
+        +onSearchResultChanged: Event~IChangeEvent~
     }
     class SearchView {
         -_onSearchResultChangedDisposable: IDisposable
         -onSearchResultsChanged(event?: IChangeEvent) Promise~void~
     }
-    SearchResultImpl --> SearchModelImpl : onChange subscription
-    SearchModelImpl --> SearchView : onSearchResultChanged subscription
+    ISearchModel <|.. SearchModelImpl
+    SearchModelImpl --> SearchResultImpl : creates and subscribes to onChange
+    SearchView --> ISearchModel : subscribes to onSearchResultChanged
 ```
 
 Diagram source: [`docs/design-patterns-observer.mmd`](https://github.com/bolanosmanny/vscode/blob/main/docs/design-patterns-observer.mmd).
 
 ```typescript
 // SearchModelImpl constructor
-this._register(this._searchResult.onChange(e => this._onSearchResultChanged.fire(e)));
+this._register(this._searchResult.onChange((e) => this._onSearchResultChanged.fire(e)));
 
 // SearchView
-this._onSearchResultChangedDisposable = this._register(
-    this.viewModel.onSearchResultChanged(async event => await this.onSearchResultsChanged(event))
-);
+this._onSearchResultChangedDisposable = this._register(this.viewModel.onSearchResultChanged(async (event) => await this.onSearchResultsChanged(event)));
 ```
 
 **Why it matters here.** File matches arrive over time, and replacing or removing matches also changes the tree. The model can publish those changes without knowing which Search view is displaying it. Without the event chain, result mutation code would have to call UI refresh methods directly and account for views being recreated or disposed. See [`searchResult.ts`](https://github.com/bolanosmanny/vscode/blob/main/src/vs/workbench/contrib/search/browser/searchTreeModel/searchResult.ts), [`searchModel.ts`](https://github.com/bolanosmanny/vscode/blob/main/src/vs/workbench/contrib/search/browser/searchTreeModel/searchModel.ts), and [`searchView.ts`](https://github.com/bolanosmanny/vscode/blob/main/src/vs/workbench/contrib/search/browser/searchView.ts).
 
 ## 2. Missing pattern: Template Method in Git quick diff
 
-Before this change, `GitQuickDiffProvider` and `StagedResourceQuickDiffProvider` each implemented `provideOriginalResource` from start to finish. Both checked the file URI scheme, rejected symbolic links, created a `.git` URI, and logged the result. The checks lived in two copies of the algorithm, so a new shared exclusion or a change to URI creation had to be made twice. The providers also have necessary differences: working tree changes compare against the index (`''`), while staged changes compare against `HEAD`; their eligibility rules differ.
+Before this change, `GitQuickDiffProvider` and `StagedResourceQuickDiffProvider` each implemented `provideOriginalResource` from start to finish. Both checked the file URI scheme, rejected symbolic links, created a `.git` URI, and logged the result. The checks lived in two copies of the algorithm, so a new shared exclusion or a change to URI creation had to be made twice. The providers also have necessary differences: the working-tree provider uses the empty Git ref (which `git show :path` reads from the index), while the staged provider uses `HEAD`; their eligibility rules differ. The empty-ref behavior is visible in [`git.ts`](https://github.com/bolanosmanny/vscode/blob/main/extensions/git/src/git.ts) and [`fileSystemProvider.ts`](https://github.com/bolanosmanny/vscode/blob/main/extensions/git/src/fileSystemProvider.ts).
 
 Template Method supplies a common `provideOriginalResource` sequence and leaves the varying steps in protected hooks. This restores **GRASP High Cohesion**: the common workflow has one owner, while each concrete provider owns its Git-specific eligibility and reference choice. It also reduces the risk of inconsistent behavior when the common quick diff workflow changes.
 
 ## 3. Pattern implementation: before and after
 
-**Before (two separate methods, excerpt):**
+**Before (selected lines from the two separate methods in the [pre-refactor commit `7db63763f51`](https://github.com/bolanosmanny/vscode/blob/7db63763f51/extensions/git/src/quickDiffProvider.ts)):**
 
 ```typescript
 // GitQuickDiffProvider
-async provideOriginalResource(uri: Uri): Promise<Uri | undefined> {
-    if (uri.scheme !== 'file') { return undefined; }
-    // Working tree checks and workspace.fs.stat(uri) ...
-    return toGitUri(uri, '', { replaceFileExtension: true });
+if (uri.scheme !== 'file') {
+    this.logger.trace(`[Repository][provideOriginalResource] Resource is not a file: ${uri.scheme}`);
+    return undefined;
 }
+const stat = await workspace.fs.stat(uri);
+const originalResource = toGitUri(uri, '', { replaceFileExtension: true });
 
 // StagedResourceQuickDiffProvider
-async provideOriginalResource(uri: Uri): Promise<Uri | undefined> {
-    if (uri.scheme !== 'file') { return undefined; }
-    // Staged checks and workspace.fs.stat(uri) ...
-    return toGitUri(uri, 'HEAD', { replaceFileExtension: true });
+if (uri.scheme !== 'file') {
+    this.logger.trace(`[StagedResourceQuickDiffProvider][provideOriginalResource] Resource is not a file: ${uri.scheme}`);
+    return undefined;
 }
+const stat = await workspace.fs.stat(uri);
+const originalResource = toGitUri(uri, 'HEAD', { replaceFileExtension: true });
 ```
 
-**After (shared workflow and hooks, excerpt):**
+**After (the shared method in `AbstractGitQuickDiffProvider`):**
 
 ```typescript
-abstract class AbstractGitQuickDiffProvider implements QuickDiffProvider {
-    async provideOriginalResource(uri: Uri): Promise<Uri | undefined> {
-        if (uri.scheme !== 'file' || !this.isCandidate(uri)) { return undefined; }
-        const stat = await workspace.fs.stat(uri);
-        if ((stat.type & FileType.SymbolicLink) !== 0 || !await this.isEligible(uri)) { return undefined; }
-        return toGitUri(uri, this.originalRef, { replaceFileExtension: true });
-    }
-    protected abstract isCandidate(uri: Uri): boolean;
-    protected abstract isEligible(uri: Uri): Promise<boolean> | boolean;
-    protected abstract get originalRef(): string;
-}
+async provideOriginalResource(uri: Uri): Promise<Uri | undefined> {
+    this.trace(`Resource: ${uri.toString()}`);
 
-class GitQuickDiffProvider extends AbstractGitQuickDiffProvider { /* working tree hooks */ }
-class StagedResourceQuickDiffProvider extends AbstractGitQuickDiffProvider { /* index hooks */ }
+    if (uri.scheme !== 'file') {
+        this.trace(`Resource is not a file: ${uri.scheme}`);
+        return undefined;
+    }
+
+    if (!this.isCandidate(uri)) {
+        return undefined;
+    }
+
+    const stat = await workspace.fs.stat(uri);
+    if ((stat.type & FileType.SymbolicLink) !== 0) {
+        this.trace(`Resource is a symbolic link: ${uri.toString()}`);
+        return undefined;
+    }
+
+    if (!await this.isEligible(uri)) {
+        return undefined;
+    }
+
+    const originalResource = toGitUri(uri, this.originalRef, { replaceFileExtension: true });
+    this.trace(`Original resource: ${originalResource.toString()}`);
+    return originalResource;
+}
 ```
 
-The full implementation preserves each provider's check order and logging in [`quickDiffProvider.ts`](https://github.com/bolanosmanny/vscode/blob/main/extensions/git/src/quickDiffProvider.ts). A shared check or URI conversion now changes once; adding another Git quick diff variant requires only its eligibility and reference hooks.
+The protected `isCandidate`, `isEligible`, and `originalRef` hooks are implemented separately by each provider in [`quickDiffProvider.ts`](https://github.com/bolanosmanny/vscode/blob/main/extensions/git/src/quickDiffProvider.ts). The implementation preserves each provider's check order and trace prefix. A shared check or URI conversion now changes once; another quick diff variant can supply its own eligibility and reference hooks.
 
 ```mermaid
 classDiagram
     class QuickDiffProvider {
         <<interface>>
-        +provideOriginalResource(uri: Uri, token: CancellationToken) ProviderResult~Uri~
+        +provideOriginalResource?(uri: Uri, token: CancellationToken) ProviderResult~Uri~
     }
     class AbstractGitQuickDiffProvider {
         +provideOriginalResource(uri: Uri) Promise~Uri or undefined~
