@@ -200,4 +200,4 @@ try {
 
 The focused cases are in `src/vs/server/test/node/webClientServer.test.ts`: ordinary and space-encoded prefixes still pass, while encoded separators, traversal segments, repeated encoding, and malformed escapes fail. **Validation:** `corepack pnpm run build-fast --client-only` completed successfully; `node test/unit/node/index.js --run src/vs/server/test/node/webClientServer.test.ts` reported **7 passing**; targeted ESLint checked both changed files with no errors. This control does **not** prove the header came from a trusted proxy, and it does not solve all possible proxy normalization differences. The complete fix requires the HTTP edge or reverse proxy to strip client-supplied forwarded headers and accept the configured prefix only from a trusted immediate peer.
 
-**Commit link:** [A5-Fix commit](https://github.com/bolanosmanny/vscode/commit/11855e8888a0648d116922a6bbd5b2af7bef0d90
+**Commit link:** [A5-Fix commit](https://github.com/bolanosmanny/vscode/commit/11855e8888a0648d116922a6bbd5b2af7bef0d90).
