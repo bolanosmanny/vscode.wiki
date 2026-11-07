@@ -201,14 +201,3 @@ try {
 The focused cases are in `src/vs/server/test/node/webClientServer.test.ts`: ordinary and space-encoded prefixes still pass, while encoded separators, traversal segments, repeated encoding, and malformed escapes fail. **Validation:** `corepack pnpm run build-fast --client-only` completed successfully; `node test/unit/node/index.js --run src/vs/server/test/node/webClientServer.test.ts` reported **7 passing**; targeted ESLint checked both changed files with no errors. This control does **not** prove the header came from a trusted proxy, and it does not solve all possible proxy normalization differences. The complete fix requires the HTTP edge or reverse proxy to strip client-supplied forwarded headers and accept the configured prefix only from a trusted immediate peer.
 
 **Commit link:** add the `A5-Fix` commit URL here after committing the code and test. This draft intentionally contains no invented commit SHA.
-
-## Part 8 — Two-minute class walkthrough
-
-1. Show the misuse diagram. Walk through MC2: a webview path is checked under one interpretation and loaded under another, allowing a read outside the webview roots.
-2. Point to crossing 3 on the trust diagram: `WebClientServer` accepts a browser-supplied proxy prefix. The first small mitigation is decoded-path validation there.
-3. Name the dependency risk: `minimatch` 10.2.6 is in the lockfile and has CVE-2026-118764, an availability issue. I found no project call with the required `optimizationLevel >= 2`, so the described trigger is not demonstrated reachable from runtime.
-4. Show the before/after code above and explain that encoded traversal and separator forms are now rejected, while trusted-proxy provenance remains open.
-
-## Submission steps left to the student
-
-Review the analysis and render the Mermaid blocks in the GitHub wiki. Commit the code and its focused test with `A5-Fix: Validate forwarded prefix in WebClientServer`, then commit the A5 docs and SBOM with `A5: Add security analysis and misuse cases`. Replace the pending commit link above, paste this page into the fork wiki as **Security Analysis**, and submit that wiki URL on OAKS. No upstream pull request is needed.
