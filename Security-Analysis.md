@@ -149,6 +149,19 @@ Likelihood is for a developer who handles untrusted repositories or webview cont
 
 The first small change is R3's decoded-prefix check at the server response layer because it is centrally owned and can be validated without changing the browser/server authentication contract. The higher-impact R1 token redesign remains a larger architectural task, and R2 needs continued review of resource loaders.
 
+## Threat Model
+
+[Full threat model report (PDF)](https://github.com/bolanosmanny/vscode/blob/main/docs/threat_security.pdf)
+
+### 1. Connection-token spoofing — STRIDE: Spoofing; risk 6
+Likelihood: 2 (medium). Impact: 3 (high). An attacker who obtains a valid remote connection token could use it to impersonate the user. `src/vs/server/node/serverConnectionToken.ts` checks tokens, but a stolen valid token can pass that check. The workbench content security policy in `src/vs/server/node/webClientServer.ts` helps reduce token theft.
+
+### 2. Connection-token exposure — STRIDE: Information Disclosure; risk 6
+Likelihood: 2 (medium). Impact: 3 (high). Unauthorized script execution in the remote workbench could expose the browser's connection token. The content security policy in `src/vs/server/node/webClientServer.ts` restricts scripts; token values should also be kept out of logs and untrusted page content.
+
+### 3. Navigation URL tampering — STRIDE: Tampering; risk 4
+Likelihood: 2 (medium). Impact: 2 (medium). A client-supplied `x-forwarded-prefix` header could influence paths used in remote workbench URLs. `src/vs/server/node/webClientServer.ts` validates the decoded forwarded path. A trusted proxy should also remove client-supplied forwarding headers and set its own.
+
 ## Part 5 — Security bug history
 
 I searched the public VS Code [security advisory list](https://github.com/microsoft/vscode/security/advisories) and the linked issues. These are actual reported and fixed vulnerabilities; both patched versions predate this checkout's `1.146.0` development version.
